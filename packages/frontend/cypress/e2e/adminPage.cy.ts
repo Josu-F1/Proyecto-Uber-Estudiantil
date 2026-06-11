@@ -1,4 +1,5 @@
 it('debería mostrar la lista de usuarios en el panel de admin', () => {
+  cy.intercept('POST', '**/auth/login').as('loginRequest');
   cy.visit('/login');
 
   cy.get('input[type="email"]').type('admin@uride.edu.ec');
@@ -27,12 +28,21 @@ cy.visit('/admin?tab=users');
       .filter(':contains("mguevara4348@uta.edu.ec")')
       .first()
       .as('pepeCard')
-      .should('be.visible')
-      .within(() => {
-        cy.contains('button', 'Suspender')
-          .should('be.visible')
-          .click({ force: true });
-      });
+      .should('be.visible');
+
+    cy.get('@pepeCard').then(($card) => {
+      if ($card.find('button:contains("Reactivar Cuenta")').length > 0) {
+        cy.log('⚠️ Marta ya estaba suspendida. Reactivándola primero...');
+        cy.wrap($card).contains('button', 'Reactivar Cuenta').click({ force: true });
+        cy.wait(1500);
+      }
+    });
+
+    cy.get('@pepeCard').within(() => {
+      cy.contains('button', 'Suspender')
+        .should('be.visible')
+        .click({ force: true });
+    });
 
     cy.wait(1500);
 // ═══════════════════════════════════════════════════════════════════════════
