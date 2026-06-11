@@ -1,5 +1,5 @@
 @echo off
-cd /d "C:\Users\ASUS\OneDrive\Escritorio\Proyecto-transporte"
+cd /d "%~dp0"
 :: Esperar 5 segundos para asegurar que la base de datos y otros servicios del sistema estén listos
 ping 127.0.0.1 -n 6 > NUL
 :: Compilar el backend
